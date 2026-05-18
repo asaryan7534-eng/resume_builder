@@ -33,10 +33,11 @@ class _PreviewScreenState extends State<PreviewScreen> {
         SnackBar(content: Text('Error exporting PDF: $error')),
       );
     } finally {
-      if (!mounted) return;
-      setState(() {
-        _isExporting = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isExporting = false;
+        });
+      }
     }
   }
 
