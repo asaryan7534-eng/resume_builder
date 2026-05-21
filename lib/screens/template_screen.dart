@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../models/resume_model.dart';
 import '../services/storage_service.dart';
-import '../widgets/resume_preview.dart';
+import '../templates/models/template_type.dart';
+import '../templates/template_factory.dart';
+import '../templates/widgets/template_selector.dart';
 import 'editor_screen.dart';
 import 'preview_screen.dart';
 
@@ -52,7 +54,7 @@ class _SavedResumesTab extends StatelessWidget {
         return ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: resumes.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final resume = resumes[index];
             return Card(
@@ -65,20 +67,21 @@ class _SavedResumesTab extends StatelessWidget {
                 trailing: IconButton(
                   icon: const Icon(Icons.delete_outline),
                   onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
                     await storage.deleteResume(resume.id);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Resume deleted')));
+                    messenger.showSnackBar(const SnackBar(content: Text('Resume deleted')));
                   },
                 ),
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => PreviewScreen(resume: resume)),
+                    MaterialPageRoute(builder: (context) => PreviewScreen(resume: resume)),
                   );
                 },
                 onLongPress: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => EditorScreen(resume: resume)),
+                    MaterialPageRoute(builder: (context) => EditorScreen(resume: resume)),
                   );
                 },
               ),
@@ -90,70 +93,72 @@ class _SavedResumesTab extends StatelessWidget {
   }
 }
 
-class _TemplatesTab extends StatelessWidget {
-  void _openTemplate(BuildContext context, ResumeTemplate template) {
+class _TemplatesTab extends StatefulWidget {
+  const _TemplatesTab();
+
+  @override
+  State<_TemplatesTab> createState() => _TemplatesTabState();
+}
+
+class _TemplatesTabState extends State<_TemplatesTab> {
+  TemplateType _selectedType = TemplateType.modern;
+
+  ResumeModel get _previewResume {
+    return ResumeModel(
+      id: 'preview',
+      fullName: 'Alex Thompson',
+      phone: '+1 555 123 4567',
+      email: 'alex.thompson@example.com',
+      address: 'New York, NY',
+      education: ['B.Sc. in Marketing, University of Michigan', 'Certified Project Manager, 2023'],
+      experience: ['Senior Product Manager at Vertex Solutions', 'Growth Strategist at Bright Labs'],
+      skills: ['Leadership', 'Strategic Planning', 'Presentation', 'Data-driven decisions'],
+      template: _selectedType,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  void _openTemplate(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => EditorScreen(resume: ResumeModel.empty(template))),
+      MaterialPageRoute(builder: (context) => EditorScreen(resume: ResumeModel.empty(_selectedType))),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _templateCard(
-          context,
-          template: ResumeTemplate.modern,
-          color: const Color(0xFF006C68),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text('Choose a professional resume layout', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
         ),
-        const SizedBox(height: 16),
-        _templateCard(
-          context,
-          template: ResumeTemplate.classic,
-          color: Colors.black87,
+        const SizedBox(height: 14),
+        TemplateSelector(
+          selectedType: _selectedType,
+          onSelected: (type) => setState(() {
+            _selectedType = type;
+          }),
+        ),
+        const SizedBox(height: 20),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: getTemplatePreview(_selectedType, _previewResume),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: ElevatedButton.icon(
+            onPressed: () => _openTemplate(context),
+            icon: const Icon(Icons.edit),
+            label: Text('Start with ${_selectedType.title} Template'),
+            style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+          ),
         ),
       ],
-    );
-  }
-
-  Widget _templateCard(BuildContext context, {required ResumeTemplate template, required Color color}) {
-    return InkWell(
-      onTap: () => _openTemplate(context, template),
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: color.withOpacity(0.18)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            Container(
-              width: 8,
-              height: 56,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(template.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  Text(template.description, style: Theme.of(context).textTheme.bodyMedium),
-                ],
-              ),
-            ),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 20),
-          ],
-        ),
-      ),
     );
   }
 }

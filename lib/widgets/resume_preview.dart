@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/resume_model.dart';
-import '../templates/classic_template.dart';
-import '../templates/modern_template.dart';
+import '../templates/template_factory.dart';
 
 class ResumePreview extends StatelessWidget {
   final ResumeModel resume;
@@ -14,9 +13,7 @@ class ResumePreview extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        child: resume.template == ResumeTemplate.modern
-            ? buildModernFlutterPreview(resume)
-            : buildClassicFlutterPreview(resume),
+        child: getTemplatePreview(resume.template, resume),
       ),
     );
   }

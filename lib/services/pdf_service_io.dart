@@ -5,8 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../models/resume_model.dart';
-import '../templates/classic_template.dart';
-import '../templates/modern_template.dart';
+import '../templates/template_factory.dart';
 
 Future<String> createResumePdf(ResumeModel resume) async {
   final doc = pw.Document();
@@ -15,12 +14,7 @@ Future<String> createResumePdf(ResumeModel resume) async {
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.all(24),
     build: (context) {
-      return [
-        if (resume.template == ResumeTemplate.modern)
-          buildModernPdf(resume)
-        else
-          buildClassicPdf(resume),
-      ];
+      return [getPdfTemplate(resume.template, resume)];
     },
   );
 

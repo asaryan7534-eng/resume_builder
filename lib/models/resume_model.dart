@@ -1,30 +1,4 @@
-import 'package:flutter/foundation.dart';
-
-enum ResumeTemplate { modern, classic }
-
-extension ResumeTemplateExtension on ResumeTemplate {
-  String get title {
-    switch (this) {
-      case ResumeTemplate.modern:
-        return 'Modern';
-      case ResumeTemplate.classic:
-        return 'Classic';
-    }
-  }
-
-  String get description {
-    switch (this) {
-      case ResumeTemplate.modern:
-        return 'Clean layout with accent header and cards.';
-      case ResumeTemplate.classic:
-        return 'Formal black & white resume with simple typography.';
-    }
-  }
-
-  String get assetName {
-    return title.toLowerCase();
-  }
-}
+import '../templates/models/template_type.dart';
 
 class ResumeModel {
   final String id;
@@ -35,7 +9,7 @@ class ResumeModel {
   final List<String> education;
   final List<String> experience;
   final List<String> skills;
-  final ResumeTemplate template;
+  final TemplateType template;
   final DateTime updatedAt;
 
   const ResumeModel({
@@ -51,7 +25,7 @@ class ResumeModel {
     required this.updatedAt,
   });
 
-  factory ResumeModel.empty([ResumeTemplate template = ResumeTemplate.modern]) {
+  factory ResumeModel.empty([TemplateType template = TemplateType.modern]) {
     return ResumeModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       fullName: '',
@@ -76,9 +50,9 @@ class ResumeModel {
       education: List<String>.from(json['education'] as List<dynamic>),
       experience: List<String>.from(json['experience'] as List<dynamic>),
       skills: List<String>.from(json['skills'] as List<dynamic>),
-      template: ResumeTemplate.values.firstWhere(
+      template: TemplateType.values.firstWhere(
         (item) => item.toString() == json['template'] as String,
-        orElse: () => ResumeTemplate.modern,
+        orElse: () => TemplateType.modern,
       ),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
@@ -108,7 +82,7 @@ class ResumeModel {
     List<String>? education,
     List<String>? experience,
     List<String>? skills,
-    ResumeTemplate? template,
+    TemplateType? template,
     DateTime? updatedAt,
   }) {
     return ResumeModel(

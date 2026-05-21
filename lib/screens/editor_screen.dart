@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models/resume_model.dart';
 import '../services/storage_service.dart';
+import '../templates/models/template_type.dart';
 import '../widgets/custom_textfield.dart';
 import 'preview_screen.dart';
 
@@ -24,7 +25,7 @@ class _EditorScreenState extends State<EditorScreen> {
   late List<TextEditingController> _educationControllers;
   late List<TextEditingController> _experienceControllers;
   late List<TextEditingController> _skillControllers;
-  late ResumeTemplate _selectedTemplate;
+  late TemplateType _selectedTemplate;
 
   @override
   void initState() {
@@ -168,7 +169,7 @@ class _EditorScreenState extends State<EditorScreen> {
                           hintText: 'Enter ${title.toLowerCase()} item',
                           border: const OutlineInputBorder(),
                           filled: true,
-                          fillColor: Theme.of(context).colorScheme.surfaceVariant,
+                          fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
                         ),
                       ),
                     ),
@@ -259,7 +260,7 @@ class _EditorScreenState extends State<EditorScreen> {
                 Text('Template', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 Row(
-                  children: ResumeTemplate.values.map((template) {
+                  children: TemplateType.values.map((template) {
                     return Expanded(
                       child: Padding(
                         padding: const EdgeInsets.only(right: 8),
